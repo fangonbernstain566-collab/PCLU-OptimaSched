@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Define the 'Schedule' model first so Prisma knows what it is
+model Schedule {
+  id          Int      @id @default(autoincrement())
+  day_of_week String
+  start_time  String
+  end_time    String
+  room_id     Int
+  subject_id  Int
+  room        Room     @relation(fields: [room_id], references: [id])
+  subject     Subject  @relation(fields: [subject_id], references: [id])
+}
+
+// 2. Now these models can safely reference 'Schedule'
+model Room {
+  id        Int        @id @default(autoincrement())
+  name      String
+  capacity  Int
+  schedules Schedule[] // Prisma now recognizes 'Schedule'
+}
+
+model Subject {
+  id        Int        @id @default(autoincrement())
+  code      String
+  name      String
+  schedules Schedule[]
+}
